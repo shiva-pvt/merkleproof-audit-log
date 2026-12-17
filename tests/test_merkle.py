@@ -25,6 +25,18 @@ class TestMerkleAuditLog(unittest.TestCase):
             MerkleAuditLog.verify_proof({"seq": 3, "actor": "carol", "action": "TAMPERED"}, proof, root)
         )
 
+    def test_checkpoint_and_integrity_check(self) -> None:
+        log = MerkleAuditLog()
+        log.append({"seq": 1, "action": "INIT"})
+        log.append({"seq": 2, "action": "COMMIT"})
+        checkpoint = log.export_checkpoint()
+        self.assertEqual(checkpoint["size"], 2)
+        self.assertEqual(checkpoint["root_hash"], log.root_hash)
+        self.assertTrue(log.verify_log_integrity())
+
+        log._records[0]["action"] = "ALTERED"
+        self.assertFalse(log.verify_log_integrity())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -74,3 +74,13 @@ class MerkleAuditLog:
             else:
                 raise ValueError(f"Invalid sibling side: {side!r}")
         return current == expected_root
+
+    def export_checkpoint(self) -> dict[str, Any]:
+        """Returns a compact signed-ready checkpoint of log size and root hash."""
+        return {"size": len(self._leaves), "root_hash": self.root_hash}
+
+    def verify_log_integrity(self) -> bool:
+        """Recomputes leaf hashes from stored records to detect in-memory tampering."""
+        if len(self._records) != len(self._leaves):
+            return False
+        return all(_hash_leaf(rec) == leaf for rec, leaf in zip(self._records, self._leaves))
