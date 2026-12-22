@@ -37,6 +37,13 @@ class TestMerkleAuditLog(unittest.TestCase):
         log._records[0]["action"] = "ALTERED"
         self.assertFalse(log.verify_log_integrity())
 
+    def test_append_batch_and_length(self) -> None:
+        log = MerkleAuditLog()
+        indices = log.append_batch([{"seq": 1}, {"seq": 2}, {"seq": 3}])
+        self.assertEqual(indices, [0, 1, 2])
+        self.assertEqual(len(log), 3)
+        self.assertTrue(MerkleAuditLog.verify_proof({"seq": 2}, log.prove(1), log.root_hash))
+
 
 if __name__ == "__main__":
     unittest.main()

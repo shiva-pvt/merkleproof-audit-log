@@ -29,6 +29,13 @@ class MerkleAuditLog:
         self._leaves.append(_hash_leaf(record))
         return idx
 
+    def append_batch(self, records: list[Any]) -> list[int]:
+        """Appends multiple records in order and returns their assigned indices."""
+        return [self.append(rec) for rec in records]
+
+    def __len__(self) -> int:
+        return len(self._records)
+
     def _levels(self) -> list[list[str]]:
         if not self._leaves:
             return []
