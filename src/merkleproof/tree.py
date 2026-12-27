@@ -91,3 +91,9 @@ class MerkleAuditLog:
         if len(self._records) != len(self._leaves):
             return False
         return all(_hash_leaf(rec) == leaf for rec, leaf in zip(self._records, self._leaves))
+
+    def get_record(self, index: int) -> Any:
+        """Returns the stored record at the given index."""
+        if index < 0 or index >= len(self._records):
+            raise IndexError(f"Record index {index} out of range")
+        return self._records[index]

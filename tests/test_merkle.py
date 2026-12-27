@@ -43,6 +43,9 @@ class TestMerkleAuditLog(unittest.TestCase):
         self.assertEqual(indices, [0, 1, 2])
         self.assertEqual(len(log), 3)
         self.assertTrue(MerkleAuditLog.verify_proof({"seq": 2}, log.prove(1), log.root_hash))
+        self.assertEqual(log.get_record(1), {"seq": 2})
+        with self.assertRaises(IndexError):
+            log.get_record(99)
 
 
 if __name__ == "__main__":
